@@ -1,0 +1,182 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>INV_CORE // Inventory Management</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&family=JetBrains+Mono&display=swap');
+        body { font-family: 'Inter', sans-serif; }
+        .font-mono { font-family: 'JetBrains Mono', monospace; }
+        .active-tab { background-color: #334155; color: #38bdf8; border-left: 4px solid #38bdf8; }
+        .hidden { display: none; }
+    </style>
+</head>
+<body class="bg-slate-950 text-slate-200">
+
+    <div class="flex h-screen overflow-hidden">
+        <aside class="w-64 bg-slate-900 border-r border-slate-800 flex flex-col">
+            <div class="p-6">
+                <h1 class="text-xl font-bold tracking-tighter text-sky-400">INV_CORE <span class="text-xs font-normal text-slate-500">v1.0</span></h1>
+            </div>
+            
+            <nav class="flex-1 px-3 space-y-1">
+                <button onclick="showPage('dashboard')" id="btn-dashboard" class="nav-btn w-full text-left px-4 py-3 rounded transition active-tab">
+                    Dashboard
+                </button>
+                <button onclick="showPage('inventory')" id="btn-inventory" class="nav-btn w-full text-left px-4 py-3 rounded transition hover:bg-slate-800">
+                    Stock Inventory
+                </button>
+                <button onclick="showPage('logs')" id="btn-logs" class="nav-btn w-full text-left px-4 py-3 rounded transition hover:bg-slate-800">
+                    Movement Logs
+                </button>
+            </nav>
+
+            <div class="p-4 border-t border-slate-800">
+                <div class="flex items-center gap-3 px-2">
+                    <div class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></div>
+                    <span class="text-xs text-slate-400 uppercase tracking-widest">System Online</span>
+                </div>
+            </div>
+        </aside>
+
+        <main class="flex-1 flex flex-col">
+            <header class="h-16 border-b border-slate-800 flex items-center justify-between px-8 bg-slate-900/50">
+                <div class="flex items-center gap-4">
+                    <input type="text" placeholder="Search SKU or Batch..." class="bg-slate-950 border border-slate-700 rounded px-4 py-1.5 w-80 text-sm focus:outline-none focus:border-sky-500 transition-all">
+                </div>
+                <div class="flex gap-3">
+                    <button class="bg-slate-800 hover:bg-slate-700 border border-slate-600 px-4 py-1.5 rounded text-sm transition">Export CSV</button>
+                    <button class="bg-sky-600 hover:bg-sky-500 text-white px-4 py-1.5 rounded text-sm font-semibold transition">+ Add Item</button>
+                </div>
+            </header>
+
+            <div id="content-area" class="p-8 overflow-y-auto">
+                
+                <div id="page-dashboard">
+                    <h2 class="text-2xl font-bold mb-6">System Overview</h2>
+                    <div class="grid grid-cols-1 md:grid-cols-4 gap-6 mb-10">
+                        <div class="bg-slate-900 p-5 border border-slate-800 rounded">
+                            <p class="text-slate-500 text-xs uppercase font-bold mb-1">Total SKUs</p>
+                            <p class="text-3xl font-mono">1,248</p>
+                        </div>
+                        <div class="bg-slate-900 p-5 border border-slate-800 rounded">
+                            <p class="text-amber-500 text-xs uppercase font-bold mb-1">Low Stock Alerts</p>
+                            <p class="text-3xl font-mono text-amber-500">14</p>
+                        </div>
+                        <div class="bg-slate-900 p-5 border border-slate-800 rounded">
+                            <p class="text-slate-500 text-xs uppercase font-bold mb-1">Active Orders</p>
+                            <p class="text-3xl font-mono">29</p>
+                        </div>
+                        <div class="bg-slate-900 p-5 border border-slate-800 rounded">
+                            <p class="text-slate-500 text-xs uppercase font-bold mb-1">Warehouse Load</p>
+                            <p class="text-3xl font-mono">72%</p>
+                        </div>
+                    </div>
+
+                    <h3 class="text-lg font-semibold mb-4 text-slate-400">Recent Movements</h3>
+                    <div class="bg-slate-900 border border-slate-800 rounded overflow-hidden">
+                        <table class="w-full text-left text-sm">
+                            <thead class="bg-slate-800/50 text-slate-400 uppercase text-xs">
+                                <tr>
+                                    <th class="px-6 py-3">Timestamp</th>
+                                    <th class="px-6 py-3">Action</th>
+                                    <th class="px-6 py-3">SKU</th>
+                                    <th class="px-6 py-3 text-right">Qty Change</th>
+                                </tr>
+                            </thead>
+                            <tbody class="divide-y divide-slate-800 font-mono">
+                                <tr>
+                                    <td class="px-6 py-3 text-slate-500">2023-10-27 14:02</td>
+                                    <td class="px-6 py-3 text-emerald-400">INBOUND</td>
+                                    <td class="px-6 py-3">SSD-4492-X</td>
+                                    <td class="px-6 py-3 text-right">+200</td>
+                                </tr>
+                                <tr>
+                                    <td class="px-6 py-3 text-slate-500">2023-10-27 13:45</td>
+                                    <td class="px-6 py-3 text-rose-400">OUTBOUND</td>
+                                    <td class="px-6 py-3">GPU-3080-TI</td>
+                                    <td class="px-6 py-3 text-right">-12</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <div id="page-inventory" class="hidden">
+                    <div class="flex justify-between items-end mb-6">
+                        <h2 class="text-2xl font-bold">Master Inventory</h2>
+                        <span class="text-xs text-slate-500 font-mono">Showing 150 of 1,248 items</span>
+                    </div>
+                    <div class="bg-slate-900 border border-slate-800 rounded overflow-hidden">
+                        <table class="w-full text-left text-sm border-collapse">
+                            <thead class="bg-slate-800 text-slate-300 uppercase text-xs tracking-wider">
+                                <tr>
+                                    <th class="px-6 py-4 border-b border-slate-700">SKU</th>
+                                    <th class="px-6 py-4 border-b border-slate-700">Item Name</th>
+                                    <th class="px-6 py-4 border-b border-slate-700">Category</th>
+                                    <th class="px-6 py-4 border-b border-slate-700">Stock</th>
+                                    <th class="px-6 py-4 border-b border-slate-700">Status</th>
+                                    <th class="px-6 py-4 border-b border-slate-700 text-right">Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody class="divide-y divide-slate-800 font-mono">
+                                <tr class="hover:bg-slate-800/40">
+                                    <td class="px-6 py-4 text-sky-400">CPU-7700K</td>
+                                    <td class="px-6 py-4 font-sans font-medium text-slate-200">Intel Core i7-7700K</td>
+                                    <td class="px-6 py-4 text-slate-500 uppercase text-xs">Processors</td>
+                                    <td class="px-6 py-4">42</td>
+                                    <td class="px-6 py-4"><span class="bg-emerald-500/10 text-emerald-500 px-2 py-0.5 rounded text-[10px] border border-emerald-500/20">STABLE</span></td>
+                                    <td class="px-6 py-4 text-right"><button class="text-slate-500 hover:text-white transition">Edit</button></td>
+                                </tr>
+                                <tr class="hover:bg-slate-800/40">
+                                    <td class="px-6 py-4 text-sky-400">GPU-3080TI</td>
+                                    <td class="px-6 py-4 font-sans font-medium text-slate-200">NVIDIA RTX 3080 Ti</td>
+                                    <td class="px-6 py-4 text-slate-500 uppercase text-xs">Graphics Cards</td>
+                                    <td class="px-6 py-4 text-amber-500 font-bold">03</td>
+                                    <td class="px-6 py-4"><span class="bg-amber-500/10 text-amber-500 px-2 py-0.5 rounded text-[10px] border border-amber-500/20">LOW STOCK</span></td>
+                                    <td class="px-6 py-4 text-right"><button class="text-slate-500 hover:text-white transition">Edit</button></td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <div id="page-logs" class="hidden">
+                    <h2 class="text-2xl font-bold mb-6">Audit Logs</h2>
+                    <div class="bg-slate-900 border border-slate-800 rounded p-6 font-mono text-xs space-y-2 text-slate-400">
+                        <p><span class="text-slate-600">[2023-10-27 14:02:11]</span> <span class="text-blue-400">USER_ADMIN</span> initialized batch <span class="text-slate-200">#9921</span> (SSD-1TB-NV)</p>
+                        <p><span class="text-slate-600">[2023-10-27 13:58:04]</span> <span class="text-amber-400">SYSTEM_AUTO</span> flagged <span class="text-slate-200">SKU-RAM-8G</span> as LOW_STOCK</p>
+                        <p><span class="text-slate-600">[2023-10-27 13:45:00]</span> <span class="text-blue-400">USER_JDOE</span> fulfilled order <span class="text-slate-200">#ORD-552</span></p>
+                    </div>
+                </div>
+
+            </div>
+        </main>
+    </div>
+
+    <script>
+        function showPage(pageId) {
+            // Hide all pages
+            document.getElementById('page-dashboard').classList.add('hidden');
+            document.getElementById('page-inventory').classList.add('hidden');
+            document.getElementById('page-logs').classList.add('hidden');
+            
+            // Remove active class from all buttons
+            document.querySelectorAll('.nav-btn').forEach(btn => {
+                btn.classList.remove('active-tab');
+                btn.classList.add('hover:bg-slate-800');
+            });
+
+            // Show current page
+            document.getElementById('page-' + pageId).classList.remove('hidden');
+            
+            // Set active button style
+            const activeBtn = document.getElementById('btn-' + pageId);
+            activeBtn.classList.add('active-tab');
+            activeBtn.classList.remove('hover:bg-slate-800');
+        }
+    </script>
+</body>
+</html>
